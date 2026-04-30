@@ -4,7 +4,7 @@ import math
 from config import Config
 
 class Bird:
-    def __init__(self):
+    def __init__(self, difficulty=None):
         self.width = Config.BIRD_WIDTH
         self.height = Config.BIRD_HEIGHT
         self.x = Config.BIRD_X
@@ -15,13 +15,21 @@ class Bird:
         self.wing_up = True
         self.wing_timer = 0
         
+        if difficulty is None:
+            from config import Difficulty
+            difficulty = Difficulty.NORMAL
+            
+        self.difficulty = difficulty
+        self.gravity = difficulty["gravity"]
+        self.jump_strength = difficulty["jump_strength"]
+        
     def jump(self):
         if self.alive:
-            self.velocity = Config.JUMP_STRENGTH
+            self.velocity = self.jump_strength
             
     def update(self):
         if self.alive:
-            self.velocity += Config.GRAVITY
+            self.velocity += self.gravity
             self.y += self.velocity
             
             if self.velocity > 0:
@@ -34,13 +42,23 @@ class Bird:
                 self.wing_up = not self.wing_up
                 self.wing_timer = 0
                 
+    def get_collision_rect(self):
+        margin_x = 3
+        margin_y = 4
+        return pygame.Rect(
+            self.x + margin_x,
+            self.y + margin_y,
+            self.width - 2 * margin_x,
+            self.height - 2 * margin_y
+        )
+    
     def get_rect(self):
         return pygame.Rect(self.x, self.y, self.width, self.height)
     
     def check_collision(self, pipes):
-        bird_rect = self.get_rect()
+        bird_rect = self.get_collision_rect()
         
-        if bird_rect.top <= 0 or bird_rect.bottom >= Config.SCREEN_HEIGHT:
+        if bird_rect.top <= 2 or bird_rect.bottom >= Config.SCREEN_HEIGHT - 2:
             return True
             
         for pipe in pipes:

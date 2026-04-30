@@ -19,11 +19,7 @@ def main():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_SPACE:
-                    game.handle_input()
-                elif event.key == pygame.K_r:
-                    game.reset()
+            game.handle_input(event)
         
         game.update()
         game.draw()
